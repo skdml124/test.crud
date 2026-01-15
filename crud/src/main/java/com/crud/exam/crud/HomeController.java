@@ -151,6 +151,14 @@ public class HomeController {
     return list;
 
   }
+  @GetMapping("/home/personTestCase")
+  @ResponseBody
+  public String personTestCase() {
+    personList.add(new Person("홍길동", 11));
+    personList.add(new Person("홍길동", 22));
+    personList.add(new Person("홍길동", 33));
+    return "테스트케이스 추가";
+  }
   @GetMapping("/home/addPerson")
   @ResponseBody
   public String addPerson(String name, int age) {
@@ -163,6 +171,33 @@ public class HomeController {
   @ResponseBody
   public List<Person> showPeople() {
     return personList;
+  }
+  @GetMapping("/home/removePerson")
+  @ResponseBody
+  public String removePerson(int id){
+  /*
+    Person target = null;
+    for(Person p : personList) {
+      if(p.getId() == id ) {
+        target = p;
+        break;
+      }
+    }
+    if (target == null){
+      return "%d번 사람은 존재하지 않습니다." .formatted(id);
+    }
+    personList.remove(target);
+
+      return "%d번 사람이 삭제되었습니다." .formatted(id);
+
+  }
+   */
+    boolean removed = personList.removeIf(person -> person.getId() == id);
+
+    if(!removed) {
+      return "%d번 사람은 존재하지 않습니다." .formatted(id);
+    }
+    return "%d번 사람이 삭제되었습니다." .formatted(id);
   }
 }
 class Article {
