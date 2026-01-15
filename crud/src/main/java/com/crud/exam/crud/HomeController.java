@@ -1,5 +1,6 @@
 package com.crud.exam.crud;
 
+import ch.qos.logback.core.net.SyslogOutputStream;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.management.modelmbean.ModelMBeanConstructorInfo;
+import java.beans.PropertyVetoException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,8 +21,10 @@ import java.util.Map;
 @Controller
 public class HomeController {
   int num;
+  List<Person> personList;
   public HomeController() {
     num = -1;
+    personList = new ArrayList<>();
   }
   @GetMapping("/home/main")
   @ResponseBody
@@ -145,6 +149,20 @@ public class HomeController {
     list.add(article1);
     list.add(article2);
     return list;
+
+  }
+  @GetMapping("/home/addPerson")
+  @ResponseBody
+  public String addPerson(String name, int age) {
+    Person p = new Person(name, age);
+    System.out.println(p);
+    personList.add(p);
+    return "%d번 사람이 추가되었습니다." .formatted(p.getId());
+  }
+  @GetMapping("/home/showPeople")
+  @ResponseBody
+  public List<Person> showPeople() {
+    return personList;
   }
 }
 class Article {
@@ -152,6 +170,8 @@ class Article {
   private String subject;
   private String content;
   private List<Integer> articleNo;
+
+
 
   public Article(int id, String subject, String content, List<Integer> articleNo) {
     this.id = id;
@@ -208,4 +228,23 @@ class Article2 {
   private String content;
   private List<Integer> articleNo;
 
+}
+
+@AllArgsConstructor
+@Getter
+@Setter
+@ToString
+class Person {
+  private static int lastId;
+  private final int id;
+  private String name;
+  private int age;
+
+  static {
+    lastId = 0;
+  }
+
+  public Person(String name, int age) {
+    this(++lastId, name, age);
+  }
 }
